@@ -17,6 +17,23 @@ function WarbandStorage:RegisterEvent(event)
     self.Events:RegisterEvent(event)
 end
 
+local LOW_STOCK_DEBOUNCE = 0.3
+local lowStockPending
+
+-- A bank run moves many stacks, so the refresh waits until it has finished.
+local function ScheduleLowStockRefresh()
+    if lowStockPending then return end
+    lowStockPending = true
+    C_Timer.After(LOW_STOCK_DEBOUNCE, function()
+        lowStockPending = false
+        if LuckyBankRun.current then
+            ScheduleLowStockRefresh()
+            return
+        end
+        WarbandStorage:RefreshLowStock()
+    end)
+end
+
 function WarbandStorage:OnEvent(event, ...)
     if event == "ADDON_LOADED" then
         if ... ~= ADDON_NAME then return end
@@ -79,9 +96,7 @@ function WarbandStorage:OnEvent(event, ...)
         end
 
     elseif event == "BAG_UPDATE_DELAYED" then
-        -- ponytail: re-resolves every set on each bag batch; debounce if a
-        -- bank run ever shows it in /wbs perf.
-        WarbandStorage:RefreshLowStock()
+        ScheduleLowStockRefresh()
 
     elseif event == "BANKFRAME_OPENED" then
             WarbandStorage:DebugPrint("Bank Opened")
