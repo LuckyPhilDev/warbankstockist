@@ -1,3 +1,8 @@
+## [Unreleased]
+
+### Improved
+- **Bank runs** The low-stock count and reminder rows update once a bank run finishes instead of after every stack it moves, so runs stay smooth.
+
 ## [2.5.0] - 2026-10-26
 
 ### Added
