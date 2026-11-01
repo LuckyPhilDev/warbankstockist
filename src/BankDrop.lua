@@ -188,12 +188,13 @@ WarbandStorage.RefreshBankDrop = Refresh
 local events = CreateFrame("Frame")
 events:RegisterEvent("BANKFRAME_OPENED")
 events:RegisterEvent("BANKFRAME_CLOSED")
-events:RegisterEvent("CURSOR_CHANGED")
-events:SetScript("OnEvent", function(_, event)
+events:SetScript("OnEvent", function(self, event)
     if event == "BANKFRAME_OPENED" then
         bankOpen = true
+        self:RegisterEvent("CURSOR_CHANGED")
     elseif event == "BANKFRAME_CLOSED" then
         bankOpen = false
+        self:UnregisterEvent("CURSOR_CHANGED")
         if drawer then drawer:Hide() end
     end
     Refresh()

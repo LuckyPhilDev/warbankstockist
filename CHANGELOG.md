@@ -2,6 +2,7 @@
 
 ### Improved
 - **Bank runs** The low-stock count and reminder rows update once a bank run finishes instead of after every stack it moves, so runs stay smooth.
+- **Bank drop drawer** The Warband Bank drop drawer only watches your cursor while the bank is open, so dragging spells and items elsewhere costs nothing.
 
 ## [2.5.0] - 2026-10-26
 
