@@ -1,3 +1,8 @@
+## [2.5.2] - 2026-11-14
+
+### Improved
+- **Looting in the open world** Picking up items no longer hitches when you have stock sets, as only sets with a low-stock warning are checked on each loot.
+
 ## [2.5.1] - 2026-11-01
 
 ### Improved
