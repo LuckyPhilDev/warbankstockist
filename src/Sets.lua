@@ -257,12 +257,14 @@ function Sets:AllReserves()
     return DB().reserves
 end
 
-function Sets:RangesFor(charKey)
+-- Resolving a standard set scans the bags or reads tooltips, so callers that
+-- only need some sets pass `wanted` to skip resolving the rest.
+function Sets:RangesFor(charKey, wanted)
     local sets = {}
     for _, set in ipairs(self:ActiveSetsFor(charKey)) do
         -- A warbound set deposits by bag slot rather than by item id, so it
         -- runs its own bank pass instead of joining the stock ranges.
-        if not Sets.IsWarbound(set) then
+        if not Sets.IsWarbound(set) and (not wanted or wanted(set)) then
             sets[#sets + 1] = set.standard and Standard.Resolve(set) or set
         end
     end

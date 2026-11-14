@@ -74,11 +74,15 @@ function WarbandStorage:Supply(itemID, range)
         StockRules.Purchase(range, inBags, inWarbank, reserve, priority)
 end
 
+local function WarnsLowStock(set)
+    return set.type == "keep" and set.lowStockWarning == true
+end
+
 -- short[itemID] = { have, want, fromBank, toBuy } for each warned item the bags
 -- are below, and ids lists those items.
 function WarbandStorage:LowStock()
     local short, ids = {}, {}
-    for itemID, range in pairs(CurrentRanges()) do
+    for itemID, range in pairs(WarbandStorage.Sets:RangesFor(WarbandStorage.Utils:GetCharacterKey(), WarnsLowStock)) do
         if range.warn then
             local have, fromBank, toBuy = self:Supply(itemID, range)
             if have < range.min then
