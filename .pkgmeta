@@ -1,5 +1,9 @@
 package-as: Luckys_Warbank_Stockist
 
+ignore:
+  - tests
+  - tools
+
 move-folders:
   Luckys_Warbank_Stockist/src: Luckys_Warbank_Stockist
 
