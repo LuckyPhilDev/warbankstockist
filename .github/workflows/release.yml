@@ -1,3 +1,4 @@
+# Generated from addon-tools/templates/release.yml. Edit it there, then run sync.py.
 name: Package & Publish
 
 on:
@@ -12,7 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # needed so changelog/versioning works properly
+          fetch-depth: 0   # the packager reads tag history to build the version
 
       - name: Update version in .toc file
         run: |

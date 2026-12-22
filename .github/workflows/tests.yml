@@ -1,0 +1,59 @@
+# Generated from addon-tools/templates/tests.yml. Edit it there, then run sync.py.
+name: Tests
+
+on:
+  # Branches only: tagging a release does not run the suite.
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lua:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: addon
+
+      # Some tests load the real library from the sibling folder, as in the
+      # local workspace. The folder name must match the "../LuckyUtils/" they use.
+      - name: Checkout LuckyUtils
+        uses: actions/checkout@v4
+        with:
+          repository: LuckyPhilDev/LuckyUtils
+          path: LuckyUtils
+
+      - name: Install Lua
+        run: sudo apt-get update && sudo apt-get install -y lua5.1 lua5.4 lua-check
+
+      # The game runs Lua 5.1, while the tests run on 5.4.
+      - name: Check that every file parses as Lua 5.1
+        working-directory: addon
+        run: git ls-files -z '*.lua' ':!tests' | xargs -0 -n 1 luac5.1 -p
+
+      - name: Lint
+        if: always()
+        working-directory: addon
+        run: luacheck . --no-color --codes --quiet
+
+      - name: Check banned patterns
+        if: always()
+        working-directory: addon
+        run: bash .github/check-patterns.sh
+
+      - name: Run the suite
+        if: always()
+        working-directory: addon
+        run: |
+          failed=0
+          for test in tests/*.lua; do
+            [ -f "$test" ] || continue
+            echo "--- $test"
+            # The full path matters: some tests find the addon root from arg[0].
+            lua5.4 "$PWD/$test" || failed=1
+          done
+          exit $failed
