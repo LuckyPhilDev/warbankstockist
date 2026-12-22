@@ -103,14 +103,12 @@ function ItemList:BuildRow()
 
     row.qtyBox = Settings.NumberBox(row, 50)
     row.qtyBox:SetScript("OnEnterPressed", function(box)
-        box:ClearFocus()
         local qty = tonumber(box:GetText())
+        box:ClearFocus()
         if qty then opts.setQty(row.itemID, qty) end
     end)
-    row.qtyBox:SetScript("OnEscapePressed", function(box)
-        box:SetText(tostring(row.qty or 0))
-        box:ClearFocus()
-    end)
+    -- Only Enter saves, so leaving the box any other way shows the amount in use.
+    row.qtyBox:SetScript("OnEditFocusLost", function(box) box:SetText(tostring(row.qty or 0)) end)
 
     row.qtyLabel = Settings.FieldLabel(row, opts.qtyLabel)
     row.qtyLabel:SetPoint("RIGHT", row.qtyBox, "LEFT", -6, 0)

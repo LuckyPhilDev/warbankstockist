@@ -236,6 +236,11 @@ for _, itemID in ipairs({ 97, 98 }) do Sets:SetExcluded(gear.id, itemID, false) 
 for _, itemID in ipairs({ 98, 99 }) do Sets:SetExcluded(epicOnly.id, itemID, false) end
 gear.minGearQuality = 3
 check("floors combine to the lowest", Sets:WarboundOptions("Main-Area52").minGearQuality, 3)
+gear.armor, gear.weapons = false, false
+check("a set asking for no gear does not lower the floor", Sets:WarboundOptions("Main-Area52").minGearQuality, 4)
+gear.tokens, gear.other = false, false
+Sets:SetExcluded(epicOnly.id, 99, true)
+check("a set asking for nothing does not undo an exclusion", Sets:WarboundOptions("Main-Area52").excluded[99], true)
 Sets:Delete(epicOnly.id)
 gear.armor, gear.weapons, gear.tokens, gear.other = false, false, false, false
 check("a warbound set asking for nothing runs no pass", Sets:WarboundOptions("Main-Area52"), nil)

@@ -145,7 +145,9 @@ events:SetScript("OnEvent", function(_, event, _, totalPrice)
     elseif event == "BAG_UPDATE_DELAYED" then
         if not auctionHouseOpen then return end
     elseif event == "COMMODITY_PRICE_UPDATED" then
-        if not awaiting then return end
+        -- The price on screen no longer holds, so the next click asks again.
+        if quote and quote.totalPrice ~= totalPrice then quote = nil end
+        if not awaiting then return Refresh() end
         quote, awaiting = awaiting, nil
         quote.totalPrice = totalPrice
         Say(S.restock.priced:format(Describe(quote), GetMoneyString(totalPrice, true)))

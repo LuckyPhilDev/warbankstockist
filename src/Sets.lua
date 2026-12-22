@@ -290,23 +290,26 @@ local function ExcludedByAll(excluded, set)
 end
 
 -- The categories the warbound sets this character runs ask for between them,
--- the loosest gear quality floor among them and the items all of them exclude,
--- or nil when it runs none that ask for anything.
+-- the loosest quality floor among those asking for gear and the items all of
+-- them exclude, or nil when it runs none that ask for anything.
 function Sets:WarboundOptions(charKey)
     local cfg = { armor = false, weapons = false, tokens = false, other = false }
     local any, minGearQuality, excluded = false, nil, nil
     for _, set in ipairs(self:ActiveSetsFor(charKey)) do
-        if Sets.IsWarbound(set) then
+        local asks = false
+        for option in pairs(cfg) do
+            if Sets.IsWarbound(set) and set[option] then cfg[option], asks = true, true end
+        end
+        if asks then
+            any = true
             excluded = ExcludedByAll(excluded, set)
-            for option in pairs(cfg) do
-                cfg[option] = cfg[option] or set[option] == true
-                any = any or cfg[option]
+            if set.armor or set.weapons then
+                minGearQuality = math.min(minGearQuality or math.huge, set.minGearQuality or 0)
             end
-            minGearQuality = math.min(minGearQuality or math.huge, set.minGearQuality or 0)
         end
     end
     if not any then return nil end
-    cfg.minGearQuality = minGearQuality
+    cfg.minGearQuality = minGearQuality or 0
     cfg.excluded = excluded
     return cfg
 end

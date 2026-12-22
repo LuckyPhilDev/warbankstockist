@@ -1,6 +1,11 @@
 ## [Unreleased]
 
 ### Fixed
+- **Stuck bank slots** A Warband Bank slot the server never unlocks no longer holds up the whole bank queue. The restock now stops after five seconds and tells you.
+- **/wbdeposit** Only says it deposited an item when it did, and takes an item link as well as an item ID.
+- **Warbound gear quality** A warbound set that takes no armor or weapons no longer lowers the quality floor of the sets that do, and one with nothing ticked no longer undoes the items your other sets leave out.
+- **Auction House restock** If the price changes after the Restock button shows it, the button asks for the new price instead of buying.
+- **Item amounts** An amount typed in a set's list but not saved with Enter goes back to the saved amount when you click away, so the list always shows what the bank will use.
 - **Character names** Showing a character's class color no longer writes to a global Blizzard's own interface uses.
 
 ## [2.5.3] - 2026-12-02

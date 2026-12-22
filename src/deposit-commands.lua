@@ -12,8 +12,17 @@ local C = S.commands
 -- ## Deposit Command Handler
 -- ############################################################
 
+local function ParseItemID(msg)
+    return tonumber(msg) or tonumber(msg:match("item:(%d+)"))
+end
+
+local function CountInBags(itemID)
+    local entry = WarbandStorage:PlanDepositAll(itemID)[1]
+    return entry and entry.amount or 0
+end
+
 local function HandleDepositCommand(args)
-    local itemID = tonumber(args)
+    local itemID = ParseItemID(args)
 
     if not itemID then
         print(PREFIX .. " " .. C.depositUsage)
@@ -31,8 +40,13 @@ local function HandleDepositCommand(args)
         direction = "deposit",
         plan = function() return { { itemID = itemID } } end,
         run = function(job)
+            local before = CountInBags(itemID)
             WarbandStorage:TryDepositItem(itemID, 1, function()
-                print(S.addon.successPrefix .. " " .. C.depositSuccess:format(itemName))
+                if CountInBags(itemID) < before then
+                    print(S.addon.successPrefix .. " " .. C.depositSuccess:format(itemName))
+                else
+                    print(S.addon.errorPrefix .. " " .. C.depositFailed:format(itemName))
+                end
                 job:Tick()
                 job:Done()
             end)
@@ -56,13 +70,7 @@ end
 -- ############################################################
 
 local function HandleWithdrawCommand(msg)
-    local itemID = tonumber(msg)
-
-    if not itemID then
-        local itemString = msg:match("item:(%d+)")
-        if itemString then itemID = tonumber(itemString) end
-    end
-
+    local itemID = ParseItemID(msg)
     if not itemID then
         print(S.addon.errorPrefix .. " " .. C.withdrawInvalid)
         print(C.withdrawUsage)

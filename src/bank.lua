@@ -306,8 +306,11 @@ function WarbandStorage:RunWithdrawPlan(plan, job)
         local info = C_Container.GetContainerItemInfo(task.bagID, task.slot)
 
         if info and info.isLocked then
-            self:DebugPrint(("Slot %d:%d still locked; re-polling"):format(task.bagID, task.slot))
-            job:After(LOCK_REPOLL, step)
+            self:DebugPrint(("Slot %d:%d still locked; waiting"):format(task.bagID, task.slot))
+            AwaitSlotSettled(task.bagID, task.slot, function() job:After(0, step) end, function()
+                ReportStuck()
+                job:Done()
+            end)
             return
         end
 
@@ -733,6 +736,7 @@ local function RunWarboundQueue(self, queue, index, job)
     end
     if not C_Bank.CanViewBank(Enum.BankType.Account) then
         self:DebugPrint("Warbound deposit: bank closed mid-run; stopping.")
+        job:Done()
         return
     end
     local entry = queue[index]
@@ -775,14 +779,8 @@ local function ResolveGoldTarget()
     gm.brackets  = gm.brackets  or {}
     gm.overrides = gm.overrides or {}
 
-    -- Build the current character key the same way the rest of the addon does
-    local name, realm = UnitFullName("player")
-    local charKey = string.format("%s-%s",
-        name  or UnitName("player") or "",
-        realm or GetRealmName()     or "")
-
     -- 1. Per-character override takes priority
-    local override = gm.overrides[charKey]
+    local override = gm.overrides[WarbandStorage.Utils:GetCharacterKey()]
     if override ~= nil then
         return tonumber(override) or 0
     end

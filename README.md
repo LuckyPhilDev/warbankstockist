@@ -48,8 +48,8 @@ Lucky's Utils is required. CurseForge release packages include it automatically.
 | `/wbs` | Open the settings panel |
 | `/wbs report` | Print every item your sets keep on this character, with how many you have |
 | `/wbs autoopen [on\|off\|toggle]` | Control whether settings open automatically when this character logs in |
-| `/wbdeposit <itemID>` | Deposit one of the specified item while the Warband Bank is open |
-| `/warbanddeposit <itemID>` | Alias for `/wbdeposit` |
+| `/wbdeposit <itemID or item link>` | Deposit one of the specified item while the Warband Bank is open |
+| `/warbanddeposit <itemID or item link>` | Alias for `/wbdeposit` |
 | `/wbwithdraw <itemID or item link>` | Withdraw one of the specified item while the Warband Bank is open, ignoring reserves |
 | `/warbandwithdraw <itemID or item link>` | Alias for `/wbwithdraw` |
 | `/wbhelp` | Print the manual transfer command list |

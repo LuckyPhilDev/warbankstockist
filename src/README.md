@@ -38,7 +38,7 @@ Requires: [Luckys_Utils](https://www.curseforge.com/wow/addons/luckys-utils) (bu
 | `/wbs` | Open the settings panel. |
 | `/wbs report` | Scan bags and report tracked inventory and missing items. |
 | `/wbs autoopen [on\|off\|toggle]` | Toggle whether settings auto-open on login for this character. |
-| `/wbdeposit <itemID>` | Deposit all of a specific item to the Warband Bank. |
+| `/wbdeposit <itemID>` | Deposit one of a specific item to the Warband Bank. |
 | `/wbwithdraw <itemID>` | Withdraw a specific item from the Warband Bank. |
 | `/wbhelp` | List available commands. |
 

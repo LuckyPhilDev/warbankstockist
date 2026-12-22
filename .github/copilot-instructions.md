@@ -43,7 +43,6 @@ WarbankStockist/
 ├── config.lua              -- Configuration and settings
 ├── profile-manager.lua     -- Profile management system
 ├── profiles.lua            -- Profile data handling
-├── character-data.lua      -- Character-specific data
 ├── inventory.lua           -- Bag inventory scanning
 ├── bank.lua                -- Warbank interaction
 ├── deposit-commands.lua    -- Slash commands for deposits/withdrawals
@@ -281,7 +280,6 @@ profile-manager.lua
 core.lua
 utils.lua
 config.lua
-character-data.lua
 profiles.lua
 ui/ui-row.lua
 ui/ui-components.lua

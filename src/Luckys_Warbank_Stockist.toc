@@ -15,7 +15,6 @@ Strings.lua
 Defaults.lua
 common-utils.lua
 utils.lua
-character-data.lua
 StockRules.lua
 StandardItems.lua
 StandardSets.lua

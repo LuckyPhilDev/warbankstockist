@@ -269,11 +269,12 @@ WarbandStorage.Strings = LuckyStrings.New("WarbandStorage.Strings", {
     },
 
     commands = {
-        depositUsage      = "Usage: /wbdeposit <itemID>",
+        depositUsage      = "Usage: /wbdeposit <itemID> or /wbdeposit [item link]",
         depositExample    = "Example: /wbdeposit 6948",
         bankUnavailable   = "Warband bank is not available. You must be at a warband bank to use this command.",
         itemIdFallback    = "Item ID: %d",
         depositSuccess    = "Deposited 1x %s into warband bank.",
+        depositFailed     = "Could not deposit %s. Check that you have one that is not soulbound and that the Warband Bank has room.",
         withdrawInvalid   = "Please provide a valid item ID or item link.",
         withdrawUsage     = "|cffccccccUsage:|r /wbwithdraw <itemID> or /wbwithdraw [item link]",
         invalidItemId     = "Invalid item ID: %s",
