@@ -70,9 +70,9 @@ function WarbandStorage:OnEvent(event, ...)
                 end)
             end
         end
-        
+
         WarbandStorage:DebugPrint("WarbandStorage loaded!")
-        
+
         local autoOpenReason
         if WarbandStockistDB.devOpenOnLogin then
             autoOpenReason = "devOpenOnLogin"

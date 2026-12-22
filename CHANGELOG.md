@@ -1,3 +1,8 @@
+## [Unreleased]
+
+### Fixed
+- **Character names** Showing a character's class color no longer writes to a global Blizzard's own interface uses.
+
 ## [2.5.3] - 2026-12-02
 
 ### Improved

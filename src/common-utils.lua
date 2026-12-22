@@ -98,7 +98,7 @@ function Utils:GetCharacterParts(characterKey, className)
   if not class then
     if characterKey == self:GetCharacterKey() then
       -- Current character: read the live class and keep it for next time.
-      _, class = UnitClass("player")
+      class = select(2, UnitClass("player"))
       if class then self:StoreCharacterClass() end
     elseif WarbandStockistDB.characterClasses then
       class = WarbandStockistDB.characterClasses[characterKey]
@@ -128,7 +128,7 @@ function Utils:DebugPrint(message)
 end
 
 -- ############################################################
--- ## Character Utilities  
+-- ## Character Utilities
 -- ############################################################
 
 -- Get current character key
@@ -140,7 +140,7 @@ end
 function Utils:StoreCharacterClass()
   local charKey = self:GetCharacterKey()
   local _, class = UnitClass("player")
-  
+
   if class then
     WarbandStockistDB.characterClasses = WarbandStockistDB.characterClasses or {}
     WarbandStockistDB.characterClasses[charKey] = class
