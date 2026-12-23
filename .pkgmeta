@@ -2,6 +2,7 @@ package-as: Luckys_Warbank_Stockist
 
 ignore:
   - tests
+  - images
   - tools
 
 move-folders:
