@@ -605,10 +605,17 @@ function WarbandStorage:TryDepositItem(itemID, amountToDeposit, callback, slotFi
             toMove, bag, slot, stackCount, remaining))
 
         C_Timer.After(pickupDelay, function()
+            if not C_Bank.CanViewBank(Enum.BankType.Account) then
+                self:DebugPrint("Bank closed mid-deposit; stopping.")
+                if callback then callback(true) end
+                return
+            end
             ClearCursor()
+            -- A bag sort or the player can change the slot between moves, so
+            -- check it still holds the stack that was picked.
             local info = C_Container.GetContainerItemInfo(bag, slot)
-            if not info or info.isLocked then
-                self:DebugPrint(("Skipping locked or emptied slot %d:%d"):format(bag, slot))
+            if not info or info.isLocked or info.itemID ~= itemID or info.stackCount ~= stackCount then
+                self:DebugPrint(("Skipping locked, emptied or changed slot %d:%d"):format(bag, slot))
                 depositNext(index + 1, remaining)
                 return
             end

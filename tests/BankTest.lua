@@ -205,6 +205,25 @@ containers[TAB][1].isLocked = false
 run(30)
 check("a slot busy for a moment is still used", count(0, POTION), 15)
 
+-- The bags can change between planning a deposit and making it.
+reset()
+put(0, 1, FLASK, 3)
+WarbandStorage:TryDepositItem(FLASK, 3, function() end)
+put(0, 1, POTION, 1)
+run(30)
+check("another item moved into the slot stays in the bags", count(0, POTION), 1)
+
+reset()
+put(0, 1, FLASK, 3)
+local canView = C_Bank.CanViewBank
+WarbandStorage:TryDepositItem(FLASK, 3, function() end)
+C_Bank.CanViewBank = function() return false end
+cursor = { itemID = POTION, count = 1, bag = 0, slot = 2 }
+run(30)
+C_Bank.CanViewBank = canView
+check("closing the bank stops the deposit", count(0, FLASK), 3)
+check("and leaves the player's cursor alone", GetCursorInfo(), "item")
+
 -- /wbdeposit ------------------------------------------------------------------
 local success = S.commands.depositSuccess:format("Item " .. FLASK)
 reset()
