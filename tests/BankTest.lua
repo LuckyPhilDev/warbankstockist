@@ -136,6 +136,10 @@ LuckyUtils = { CharacterKey = function() return "Main-Area52" end, Debounced = f
 LuckyStrings = { New = function(_, strings) return strings end }
 LuckyItem = { GetMany = function(_, _, fn) fn() end }
 SlashCmdList = {}
+local bankEvent
+CreateFrame = function()
+    return { RegisterEvent = function() end, SetScript = function(_, _, fn) bankEvent = fn end }
+end
 local job
 local function newJob()
     job = { ticks = 0, done = 0 }
@@ -223,6 +227,36 @@ run(30)
 C_Bank.CanViewBank = canView
 check("closing the bank stops the deposit", count(0, FLASK), 3)
 check("and leaves the player's cursor alone", GetCursorInfo(), "item")
+
+-- The player takes something else in hand while a stack is on its way.
+reset()
+put(0, 1, FLASK, 3)
+put(0, 2, POTION, 1)
+WarbandStorage:TryDepositItem(FLASK, 3, function() end)
+run(0.15)
+cursor = { itemID = POTION, count = 1, bag = 0, slot = 2 }
+run(30)
+check("an item the player picked up is not put in the bank", count(TAB, POTION), 0)
+
+-- The bank closes and opens again between two steps, so it looks open throughout.
+reset()
+put(0, 1, FLASK, 3)
+put(0, 2, FLASK, 4)
+WarbandStorage:TryDepositItem(FLASK, 7, function() end)
+run(0.15)
+bankEvent(nil, "BANKFRAME_CLOSED")
+run(30)
+check("a deposit from before the bank closed does not carry on", count(TAB, FLASK), 0)
+check("and leaves nothing in hand", GetCursorInfo(), nil)
+
+reset()
+put(TAB, 1, POTION, 20)
+WarbandStorage:RunWithdrawPlan(WarbandStorage:PlanRestock(), newJob())
+cursor = nil
+bankEvent(nil, "BANKFRAME_CLOSED")
+cursor = { itemID = FLASK, count = 1, bag = TAB, slot = 1 }
+run(30)
+check("a restock from before the bank closed leaves the cursor alone", select(2, GetCursorInfo()), FLASK)
 
 -- /wbdeposit ------------------------------------------------------------------
 local success = S.commands.depositSuccess:format("Item " .. FLASK)

@@ -3,6 +3,7 @@
 ### Fixed
 - **Stuck bank slots** A Warband Bank slot the server never unlocks no longer holds up the whole bank queue. The restock now stops after five seconds and tells you.
 - **Deposits** Moving or sorting items while a deposit is running no longer risks depositing whatever landed in the same bag slot, and closing the bank stops the deposit.
+- **Closing the bank** Closing and reopening the bank quickly no longer leaves the old deposit or restock running beside the new one, and an item you pick up yourself during a run is left alone.
 - **/wbdeposit** Only says it deposited an item when it did, and takes an item link as well as an item ID.
 - **Warbound gear quality** A warbound set that takes no armor or weapons no longer lowers the quality floor of the sets that do, and one with nothing ticked no longer undoes the items your other sets leave out.
 - **Auction House restock** If the price changes after the Restock button shows it, the button asks for the new price instead of buying.

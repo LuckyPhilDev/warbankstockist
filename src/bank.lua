@@ -16,6 +16,23 @@ local placeDelay = 0.05
 local perItemDelay = 0.25
 local SETTLE_TIMEOUT = 5
 
+-- Counts closings, so a run from before one stops even when the bank is open
+-- again by its next step. Two runs at once would share the cursor.
+local closings = 0
+local events = CreateFrame("Frame")
+events:RegisterEvent("BANKFRAME_CLOSED")
+events:SetScript("OnEvent", function() closings = closings + 1 end)
+
+-- The player can pick up something of their own between two steps of a run.
+local function IsHolding(itemID)
+    local kind, heldID = GetCursorInfo()
+    return kind == "item" and heldID == itemID
+end
+
+local function DropHeld(itemID)
+    if IsHolding(itemID) then ClearCursor() end
+end
+
 -- Bag helpers
 local REAGENT_BAG = (Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag) or 5
 local function GetRegularBagIDs()
@@ -117,10 +134,11 @@ end
 -- Polls GetCursorInfo() until the server attaches the split item or the
 -- attempt budget runs out. Split is asynchronous; placing without this
 -- check leaves the source slot locked and silently drops the operation.
-local function AwaitCursorItem(onHave, onAbort)
-    local left = CURSOR_TRIES
+local function AwaitCursorItem(itemID, onHave, onAbort)
+    local left, visit = CURSOR_TRIES, closings
     local function poll()
-        if GetCursorInfo() == "item" then
+        if visit ~= closings then return end
+        if IsHolding(itemID) then
             onHave()
             return
         end
@@ -138,8 +156,9 @@ end
 -- move before then lets requests pile up; the server throttles some, and those
 -- slots stay locked on the client until relog.
 local function AwaitSlotSettled(bag, slot, onSettled, onStuck)
-    local left = SETTLE_TIMEOUT / LOCK_REPOLL
+    local left, visit = SETTLE_TIMEOUT / LOCK_REPOLL, closings
     local function poll()
+        if visit ~= closings then return end
         local info = C_Container.GetContainerItemInfo(bag, slot)
         if not (info and info.isLocked) then
             onSettled()
@@ -204,7 +223,7 @@ end
 function WarbandStorage:PlaceCursorIntoBags(itemID, count, claimed, onDone)
     local function finish() if onDone then onDone() end end
 
-    if GetCursorInfo() ~= "item" then
+    if not IsHolding(itemID) then
         self:DebugPrint("Cursor empty before bag placement; nothing to place.")
         finish()
         return
@@ -231,13 +250,13 @@ function WarbandStorage:PlaceCursorIntoBags(itemID, count, claimed, onDone)
     C_Timer.After(placeDelay, function()
         -- If a stack merge didn't consume the whole cursor, the item is still
         -- held. Drop the remainder into a guaranteed-empty slot instead.
-        if GetCursorInfo() == "item" then
+        if IsHolding(itemID) then
             local eBag, eSlot = self:FindEmptyBagSlot(claimed)
             if eBag then
                 self:DebugPrint(("Merge left a remainder; placing into empty slot %d:%d"):format(eBag, eSlot))
                 C_Container.PickupContainerItem(eBag, eSlot)
                 C_Timer.After(placeDelay, function()
-                    if GetCursorInfo() == "item" then
+                    if IsHolding(itemID) then
                         self:DebugPrint("Item still on cursor after empty-slot placement; falling back to PutItemInBackpack")
                         PutItemInBackpack()
                     end
@@ -337,7 +356,7 @@ function WarbandStorage:RunWithdrawPlan(plan, job)
         ClearCursor()
         C_Container.SplitContainerItem(task.bagID, task.slot, toMove)
 
-        AwaitCursorItem(
+        AwaitCursorItem(task.itemID,
             function()
                 self:PlaceCursorIntoBags(task.itemID, toMove, claimedSlots, function()
                     nextAfterSettle(task)
@@ -497,7 +516,7 @@ end
 function WarbandStorage:PlaceCursorIntoBank(itemID, count, onDone)
     local function finish() if onDone then onDone() end end
 
-    if GetCursorInfo() ~= "item" then
+    if not IsHolding(itemID) then
         self:DebugPrint("Cursor empty before bank placement; nothing to deposit.")
         finish()
         return
@@ -525,13 +544,13 @@ function WarbandStorage:PlaceCursorIntoBank(itemID, count, onDone)
     C_Timer.After(placeDelay, function()
         -- If a stack merge didn't consume the whole cursor, the item is still
         -- held. Drop the remainder into a guaranteed-empty slot instead.
-        if GetCursorInfo() == "item" then
+        if IsHolding(itemID) then
             local eBag, eSlot = self:FindEmptyBankSlot(itemID)
             if eBag then
                 self:DebugPrint(("Merge left a remainder; placing into empty slot %d:%d"):format(eBag, eSlot))
                 C_Container.PickupContainerItem(eBag, eSlot)
                 C_Timer.After(placeDelay, function()
-                    if GetCursorInfo() == "item" then
+                    if IsHolding(itemID) then
                         self:DebugPrint("Item still on cursor after empty-slot placement; returning to bags.")
                         ClearCursor()
                     end
@@ -549,7 +568,7 @@ end
 -- slotFilter(bag, slot, info) may veto individual stacks; without it every
 -- bank-allowed stack of the itemID is a deposit candidate.
 function WarbandStorage:TryDepositItem(itemID, amountToDeposit, callback, slotFilter)
-    local bagSlots = {}
+    local bagSlots, visit = {}, closings
 
     -- Collect all bag slots containing the item to deposit
     for _, bag in ipairs(GetAllPlayerBagIDs()) do
@@ -605,7 +624,7 @@ function WarbandStorage:TryDepositItem(itemID, amountToDeposit, callback, slotFi
             toMove, bag, slot, stackCount, remaining))
 
         C_Timer.After(pickupDelay, function()
-            if not C_Bank.CanViewBank(Enum.BankType.Account) then
+            if visit ~= closings or not C_Bank.CanViewBank(Enum.BankType.Account) then
                 self:DebugPrint("Bank closed mid-deposit; stopping.")
                 if callback then callback(true) end
                 return
@@ -624,8 +643,8 @@ function WarbandStorage:TryDepositItem(itemID, amountToDeposit, callback, slotFi
                 -- Split off the portion we want directly to the cursor, then place into bank
                 C_Container.SplitContainerItem(bag, slot, toMove)
                 C_Timer.After(placeDelay, function()
-                    local cursorType = GetCursorInfo()
-                    if cursorType ~= "item" then
+                    if visit ~= closings then DropHeld(itemID) return end
+                    if not IsHolding(itemID) then
                         self:DebugPrint("Split did not put item on cursor; aborting this move.")
                         C_Timer.After(perItemDelay, function()
                             depositNext(index + 1, remaining) -- do not decrement; nothing moved
@@ -641,6 +660,7 @@ function WarbandStorage:TryDepositItem(itemID, amountToDeposit, callback, slotFi
                 self:DebugPrint("Picking up full stack")
                 C_Container.PickupContainerItem(bag, slot)
                 C_Timer.After(depositDelay, function()
+                    if visit ~= closings then DropHeld(itemID) return end
                     self:PlaceCursorIntoBank(itemID, toMove, function()
                         nextAfterSettle(bag, slot, index, remaining - toMove)
                     end)
